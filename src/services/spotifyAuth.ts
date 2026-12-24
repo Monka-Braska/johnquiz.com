@@ -464,11 +464,15 @@ export async function spotifyFetch<T = unknown>(path: string, init: RequestInit 
       let message = `Spotify request failed (${response.status}).`
       let reason: string | undefined
       try {
-        const data = (await response.json()) as { error?: { message?: string; reason?: string } | string }
-        if (typeof data.error === 'string') message = data.error
+        const data = (await response.json()) as
+          | string
+          | { error?: { message?: string; reason?: string } | string; message?: string }
+        if (typeof data === 'string') message = data
+        else if (typeof data?.error === 'string') message = data.error
         else {
-          if (data.error?.message) message = data.error.message
-          reason = data.error?.reason
+          if (data?.error?.message) message = data.error.message
+          reason = data?.error?.reason
+          if (message.startsWith('Spotify request failed') && data?.message) message = data.message
         }
       } catch {
         /* ignore body parse failure */
