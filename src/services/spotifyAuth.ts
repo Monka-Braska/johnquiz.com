@@ -464,18 +464,27 @@ export async function spotifyFetch<T = unknown>(path: string, init: RequestInit 
       let message = `Spotify request failed (${response.status}).`
       let reason: string | undefined
       try {
-        const data = (await response.json()) as
-          | string
-          | { error?: { message?: string; reason?: string } | string; message?: string }
-        if (typeof data === 'string') message = data
-        else if (typeof data?.error === 'string') message = data.error
-        else {
-          if (data?.error?.message) message = data.error.message
-          reason = data?.error?.reason
-          if (message.startsWith('Spotify request failed') && data?.message) message = data.message
+        const text = await response.text()
+        if (text) {
+          try {
+            const data = JSON.parse(text) as
+              | string
+              | { error?: { message?: string; reason?: string } | string; message?: string }
+            if (typeof data === 'string') message = data
+            else if (typeof data?.error === 'string') message = data.error
+            else {
+              if (data?.error?.message) message = data.error.message
+              reason = data?.error?.reason
+              if (message.startsWith('Spotify request failed') && data?.message) message = data.message
+            }
+          } catch {
+            // Spotify sometimes returns a plain-text error body (not JSON),
+            // e.g. "Active premium subscription required for the owner of the app...".
+            message = text
+          }
         }
       } catch {
-        /* ignore body parse failure */
+        /* ignore body read failure */
       }
       if (response.status === 401) {
         await clearSpotifyTokens()
