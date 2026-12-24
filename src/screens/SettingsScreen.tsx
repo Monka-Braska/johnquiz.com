@@ -580,8 +580,7 @@ export function SettingsScreen() {
                 </div>
                 <a
                   href={ANDROID_APK_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  download="girma.apk"
                   className="tap inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-forest px-3.5 text-[13px] font-semibold tracking-[-0.01em] text-forest-ink shadow-[0_10px_24px_-12px_rgba(31,61,50,0.7)] transition-all duration-200 hover:bg-forest2 active:scale-[0.98]"
                 >
                   <Icon name="download" className="h-4 w-4" />

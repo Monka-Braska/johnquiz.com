@@ -35,5 +35,4 @@ export async function shareContent(title: string, text: string, url?: string): P
 export const APP_NAME = 'Girma'
 export const APP_TAGLINE = 'A quiet place with God, every day.'
 export const APP_VERSION = '1.0.0'
-export const ANDROID_APK_URL =
-  'https://github.com/Monka-Braska/johnquiz.com/releases/latest/download/girma-debug.apk'
+export const ANDROID_APK_URL = `${import.meta.env.BASE_URL || '/'}girma.apk`

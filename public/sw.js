@@ -4,7 +4,7 @@
  * Navigation is network-first (fresh deploys are picked up immediately) with a
  * cached-shell fallback; hashed static assets are cache-first.
  */
-const VERSION = 'girma-shell-v4'
+const VERSION = 'girma-shell-v5'
 const CACHE = `${VERSION}`
 const SHELL_URL = new URL('./', self.location.href).href
 const INDEX_URL = new URL('index.html', SHELL_URL).href
@@ -106,6 +106,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
+  if (url.pathname.endsWith('.apk')) return
 
   // Navigations: try the network, fall back to the cached app shell when the
   // network fails (offline) or the edge returns an error page.
