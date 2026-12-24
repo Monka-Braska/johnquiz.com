@@ -26,6 +26,7 @@ react(),
       figmaReactRefreshBoundaryFallback(),
       figmaMakeKitPlugin({ storiesGlob: '/src/**/*.stories.{ts,tsx,js,jsx}' }),
       figmaLinkedPackageSourcemaps(),
+      girmaBibleOfflineManifest(),
     ],
     resolve: {
       alias: {
@@ -36,9 +37,6 @@ react(),
       host: process.env.FIGMA_DEV_SERVER_HOST || '0.0.0.0',
       port: parseInt(process.env.PORT || '8443'),
       strictPort: true,
-      proxy: {
-        '/api': 'http://localhost:3001',
-      },
       watch: {
         ignored: [
           '**/.figma/**',
@@ -389,6 +387,31 @@ function figmaMakeKitPlugin(options: { storiesGlob: string | string[] }): Plugin
         } catch (err) {
           next(err as Error)
         }
+      })
+    },
+  }
+}
+
+/**
+ * Emits the list of lazy Bible book chunks so the service worker can save every
+ * bundled version for offline use on first load.
+ */
+function girmaBibleOfflineManifest(): Plugin {
+  return {
+    name: 'girma-bible-offline-manifest',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const files = Object.values(bundle)
+        .filter((item): item is Extract<typeof item, { type: 'chunk' }> => item.type === 'chunk')
+        .filter((chunk) => {
+          const id = (chunk.facadeModuleId ?? '').replace(/\\/g, '/')
+          return id.includes('/src/data/bible/books/') || id.includes('/src/data/bible/versions/')
+        })
+        .map((chunk) => chunk.fileName)
+      this.emitFile({
+        type: 'asset',
+        fileName: 'bible-chunks.json',
+        source: JSON.stringify(files),
       })
     },
   }

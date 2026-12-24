@@ -1,8 +1,11 @@
 {
-  "title": "John quiz.com | Quiz competitions",
-  "description": "Join timed quiz competitions, climb the leaderboard, and win with John quiz.com.",
+  "title": "Girma — Daily Devotional & Bible Study",
+  "description": "A quiet place with God every day — daily devotionals, quiet time, reading plans, 8 public-domain Bible versions, Bible quizzes, prayer journal and spiritual growth tracking. Works offline.",
+  "icons": {
+    "icon": "/icons/icon-192.png"
+  },
   "robots": {
-    "index": false
+    "index": true
   },
   "accessibility": {
     "addBypassLinks": false,

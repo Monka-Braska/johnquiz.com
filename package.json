@@ -1,18 +1,19 @@
 {
-  "name": "johnquiz",
+  "name": "girma",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "server": "node backend/server.mjs",
     "build": "vite build",
     "preview": "vite preview",
-    "format": "oxfmt"
+    "format": "oxfmt",
+    "bible:versions": "node scripts/build-bible-versions.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
-    "dotenv": "^18.0.10",
     "react": "19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -25,6 +26,7 @@
     "oxfmt": "^0.76.0",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.0",
-    "vite": "^8.0.5"
+    "vite": "^8.0.5",
+    "vitest": "^3.2.7"
   }
 }

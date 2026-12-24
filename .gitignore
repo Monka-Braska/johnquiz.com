@@ -24,3 +24,9 @@ backend/data/
 
 # Local Remotion workspace
 my-video/
+
+# Local Vercel project link
+.vercel/
+
+# Local scratch/work files
+.work/

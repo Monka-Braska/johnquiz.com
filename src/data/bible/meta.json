@@ -1,0 +1,601 @@
+{
+  "translation": "KJV",
+  "translationName": "King James Version",
+  "license": "Public Domain",
+  "books": [
+    {
+      "id": "genesis",
+      "name": "Genesis",
+      "abbrev": "Gen",
+      "testament": "OT",
+      "order": 1,
+      "chapters": 50,
+      "verses": 1533
+    },
+    {
+      "id": "exodus",
+      "name": "Exodus",
+      "abbrev": "Exod",
+      "testament": "OT",
+      "order": 2,
+      "chapters": 40,
+      "verses": 1213
+    },
+    {
+      "id": "leviticus",
+      "name": "Leviticus",
+      "abbrev": "Lev",
+      "testament": "OT",
+      "order": 3,
+      "chapters": 27,
+      "verses": 859
+    },
+    {
+      "id": "numbers",
+      "name": "Numbers",
+      "abbrev": "Num",
+      "testament": "OT",
+      "order": 4,
+      "chapters": 36,
+      "verses": 1288
+    },
+    {
+      "id": "deuteronomy",
+      "name": "Deuteronomy",
+      "abbrev": "Deut",
+      "testament": "OT",
+      "order": 5,
+      "chapters": 34,
+      "verses": 959
+    },
+    {
+      "id": "joshua",
+      "name": "Joshua",
+      "abbrev": "Josh",
+      "testament": "OT",
+      "order": 6,
+      "chapters": 24,
+      "verses": 658
+    },
+    {
+      "id": "judges",
+      "name": "Judges",
+      "abbrev": "Judg",
+      "testament": "OT",
+      "order": 7,
+      "chapters": 21,
+      "verses": 618
+    },
+    {
+      "id": "ruth",
+      "name": "Ruth",
+      "abbrev": "Ruth",
+      "testament": "OT",
+      "order": 8,
+      "chapters": 4,
+      "verses": 85
+    },
+    {
+      "id": "1-samuel",
+      "name": "1 Samuel",
+      "abbrev": "1 Sam",
+      "testament": "OT",
+      "order": 9,
+      "chapters": 31,
+      "verses": 810
+    },
+    {
+      "id": "2-samuel",
+      "name": "2 Samuel",
+      "abbrev": "2 Sam",
+      "testament": "OT",
+      "order": 10,
+      "chapters": 24,
+      "verses": 695
+    },
+    {
+      "id": "1-kings",
+      "name": "1 Kings",
+      "abbrev": "1 Kgs",
+      "testament": "OT",
+      "order": 11,
+      "chapters": 22,
+      "verses": 816
+    },
+    {
+      "id": "2-kings",
+      "name": "2 Kings",
+      "abbrev": "2 Kgs",
+      "testament": "OT",
+      "order": 12,
+      "chapters": 25,
+      "verses": 719
+    },
+    {
+      "id": "1-chronicles",
+      "name": "1 Chronicles",
+      "abbrev": "1 Chr",
+      "testament": "OT",
+      "order": 13,
+      "chapters": 29,
+      "verses": 942
+    },
+    {
+      "id": "2-chronicles",
+      "name": "2 Chronicles",
+      "abbrev": "2 Chr",
+      "testament": "OT",
+      "order": 14,
+      "chapters": 36,
+      "verses": 822
+    },
+    {
+      "id": "ezra",
+      "name": "Ezra",
+      "abbrev": "Ezra",
+      "testament": "OT",
+      "order": 15,
+      "chapters": 10,
+      "verses": 280
+    },
+    {
+      "id": "nehemiah",
+      "name": "Nehemiah",
+      "abbrev": "Neh",
+      "testament": "OT",
+      "order": 16,
+      "chapters": 13,
+      "verses": 406
+    },
+    {
+      "id": "esther",
+      "name": "Esther",
+      "abbrev": "Esth",
+      "testament": "OT",
+      "order": 17,
+      "chapters": 10,
+      "verses": 167
+    },
+    {
+      "id": "job",
+      "name": "Job",
+      "abbrev": "Job",
+      "testament": "OT",
+      "order": 18,
+      "chapters": 42,
+      "verses": 1070
+    },
+    {
+      "id": "psalms",
+      "name": "Psalms",
+      "abbrev": "Ps",
+      "testament": "OT",
+      "order": 19,
+      "chapters": 150,
+      "verses": 2461
+    },
+    {
+      "id": "proverbs",
+      "name": "Proverbs",
+      "abbrev": "Prov",
+      "testament": "OT",
+      "order": 20,
+      "chapters": 31,
+      "verses": 915
+    },
+    {
+      "id": "ecclesiastes",
+      "name": "Ecclesiastes",
+      "abbrev": "Eccl",
+      "testament": "OT",
+      "order": 21,
+      "chapters": 12,
+      "verses": 222
+    },
+    {
+      "id": "song-of-solomon",
+      "name": "Song of Solomon",
+      "abbrev": "Song",
+      "testament": "OT",
+      "order": 22,
+      "chapters": 8,
+      "verses": 117
+    },
+    {
+      "id": "isaiah",
+      "name": "Isaiah",
+      "abbrev": "Isa",
+      "testament": "OT",
+      "order": 23,
+      "chapters": 66,
+      "verses": 1292
+    },
+    {
+      "id": "jeremiah",
+      "name": "Jeremiah",
+      "abbrev": "Jer",
+      "testament": "OT",
+      "order": 24,
+      "chapters": 52,
+      "verses": 1364
+    },
+    {
+      "id": "lamentations",
+      "name": "Lamentations",
+      "abbrev": "Lam",
+      "testament": "OT",
+      "order": 25,
+      "chapters": 5,
+      "verses": 154
+    },
+    {
+      "id": "ezekiel",
+      "name": "Ezekiel",
+      "abbrev": "Ezek",
+      "testament": "OT",
+      "order": 26,
+      "chapters": 48,
+      "verses": 1273
+    },
+    {
+      "id": "daniel",
+      "name": "Daniel",
+      "abbrev": "Dan",
+      "testament": "OT",
+      "order": 27,
+      "chapters": 12,
+      "verses": 357
+    },
+    {
+      "id": "hosea",
+      "name": "Hosea",
+      "abbrev": "Hos",
+      "testament": "OT",
+      "order": 28,
+      "chapters": 14,
+      "verses": 197
+    },
+    {
+      "id": "joel",
+      "name": "Joel",
+      "abbrev": "Joel",
+      "testament": "OT",
+      "order": 29,
+      "chapters": 3,
+      "verses": 73
+    },
+    {
+      "id": "amos",
+      "name": "Amos",
+      "abbrev": "Amos",
+      "testament": "OT",
+      "order": 30,
+      "chapters": 9,
+      "verses": 146
+    },
+    {
+      "id": "obadiah",
+      "name": "Obadiah",
+      "abbrev": "Obad",
+      "testament": "OT",
+      "order": 31,
+      "chapters": 1,
+      "verses": 21
+    },
+    {
+      "id": "jonah",
+      "name": "Jonah",
+      "abbrev": "Jonah",
+      "testament": "OT",
+      "order": 32,
+      "chapters": 4,
+      "verses": 48
+    },
+    {
+      "id": "micah",
+      "name": "Micah",
+      "abbrev": "Mic",
+      "testament": "OT",
+      "order": 33,
+      "chapters": 7,
+      "verses": 105
+    },
+    {
+      "id": "nahum",
+      "name": "Nahum",
+      "abbrev": "Nah",
+      "testament": "OT",
+      "order": 34,
+      "chapters": 3,
+      "verses": 47
+    },
+    {
+      "id": "habakkuk",
+      "name": "Habakkuk",
+      "abbrev": "Hab",
+      "testament": "OT",
+      "order": 35,
+      "chapters": 3,
+      "verses": 56
+    },
+    {
+      "id": "zephaniah",
+      "name": "Zephaniah",
+      "abbrev": "Zeph",
+      "testament": "OT",
+      "order": 36,
+      "chapters": 3,
+      "verses": 53
+    },
+    {
+      "id": "haggai",
+      "name": "Haggai",
+      "abbrev": "Hag",
+      "testament": "OT",
+      "order": 37,
+      "chapters": 2,
+      "verses": 38
+    },
+    {
+      "id": "zechariah",
+      "name": "Zechariah",
+      "abbrev": "Zech",
+      "testament": "OT",
+      "order": 38,
+      "chapters": 14,
+      "verses": 211
+    },
+    {
+      "id": "malachi",
+      "name": "Malachi",
+      "abbrev": "Mal",
+      "testament": "OT",
+      "order": 39,
+      "chapters": 4,
+      "verses": 55
+    },
+    {
+      "id": "matthew",
+      "name": "Matthew",
+      "abbrev": "Matt",
+      "testament": "NT",
+      "order": 40,
+      "chapters": 28,
+      "verses": 1071
+    },
+    {
+      "id": "mark",
+      "name": "Mark",
+      "abbrev": "Mark",
+      "testament": "NT",
+      "order": 41,
+      "chapters": 16,
+      "verses": 678
+    },
+    {
+      "id": "luke",
+      "name": "Luke",
+      "abbrev": "Luke",
+      "testament": "NT",
+      "order": 42,
+      "chapters": 24,
+      "verses": 1151
+    },
+    {
+      "id": "john",
+      "name": "John",
+      "abbrev": "John",
+      "testament": "NT",
+      "order": 43,
+      "chapters": 21,
+      "verses": 879
+    },
+    {
+      "id": "acts",
+      "name": "Acts",
+      "abbrev": "Acts",
+      "testament": "NT",
+      "order": 44,
+      "chapters": 28,
+      "verses": 1007
+    },
+    {
+      "id": "romans",
+      "name": "Romans",
+      "abbrev": "Rom",
+      "testament": "NT",
+      "order": 45,
+      "chapters": 16,
+      "verses": 433
+    },
+    {
+      "id": "1-corinthians",
+      "name": "1 Corinthians",
+      "abbrev": "1 Cor",
+      "testament": "NT",
+      "order": 46,
+      "chapters": 16,
+      "verses": 437
+    },
+    {
+      "id": "2-corinthians",
+      "name": "2 Corinthians",
+      "abbrev": "2 Cor",
+      "testament": "NT",
+      "order": 47,
+      "chapters": 13,
+      "verses": 257
+    },
+    {
+      "id": "galatians",
+      "name": "Galatians",
+      "abbrev": "Gal",
+      "testament": "NT",
+      "order": 48,
+      "chapters": 6,
+      "verses": 149
+    },
+    {
+      "id": "ephesians",
+      "name": "Ephesians",
+      "abbrev": "Eph",
+      "testament": "NT",
+      "order": 49,
+      "chapters": 6,
+      "verses": 155
+    },
+    {
+      "id": "philippians",
+      "name": "Philippians",
+      "abbrev": "Phil",
+      "testament": "NT",
+      "order": 50,
+      "chapters": 4,
+      "verses": 104
+    },
+    {
+      "id": "colossians",
+      "name": "Colossians",
+      "abbrev": "Col",
+      "testament": "NT",
+      "order": 51,
+      "chapters": 4,
+      "verses": 95
+    },
+    {
+      "id": "1-thessalonians",
+      "name": "1 Thessalonians",
+      "abbrev": "1 Thess",
+      "testament": "NT",
+      "order": 52,
+      "chapters": 5,
+      "verses": 89
+    },
+    {
+      "id": "2-thessalonians",
+      "name": "2 Thessalonians",
+      "abbrev": "2 Thess",
+      "testament": "NT",
+      "order": 53,
+      "chapters": 3,
+      "verses": 47
+    },
+    {
+      "id": "1-timothy",
+      "name": "1 Timothy",
+      "abbrev": "1 Tim",
+      "testament": "NT",
+      "order": 54,
+      "chapters": 6,
+      "verses": 113
+    },
+    {
+      "id": "2-timothy",
+      "name": "2 Timothy",
+      "abbrev": "2 Tim",
+      "testament": "NT",
+      "order": 55,
+      "chapters": 4,
+      "verses": 83
+    },
+    {
+      "id": "titus",
+      "name": "Titus",
+      "abbrev": "Titus",
+      "testament": "NT",
+      "order": 56,
+      "chapters": 3,
+      "verses": 46
+    },
+    {
+      "id": "philemon",
+      "name": "Philemon",
+      "abbrev": "Phlm",
+      "testament": "NT",
+      "order": 57,
+      "chapters": 1,
+      "verses": 25
+    },
+    {
+      "id": "hebrews",
+      "name": "Hebrews",
+      "abbrev": "Heb",
+      "testament": "NT",
+      "order": 58,
+      "chapters": 13,
+      "verses": 303
+    },
+    {
+      "id": "james",
+      "name": "James",
+      "abbrev": "Jas",
+      "testament": "NT",
+      "order": 59,
+      "chapters": 5,
+      "verses": 108
+    },
+    {
+      "id": "1-peter",
+      "name": "1 Peter",
+      "abbrev": "1 Pet",
+      "testament": "NT",
+      "order": 60,
+      "chapters": 5,
+      "verses": 105
+    },
+    {
+      "id": "2-peter",
+      "name": "2 Peter",
+      "abbrev": "2 Pet",
+      "testament": "NT",
+      "order": 61,
+      "chapters": 3,
+      "verses": 61
+    },
+    {
+      "id": "1-john",
+      "name": "1 John",
+      "abbrev": "1 John",
+      "testament": "NT",
+      "order": 62,
+      "chapters": 5,
+      "verses": 105
+    },
+    {
+      "id": "2-john",
+      "name": "2 John",
+      "abbrev": "2 John",
+      "testament": "NT",
+      "order": 63,
+      "chapters": 1,
+      "verses": 13
+    },
+    {
+      "id": "3-john",
+      "name": "3 John",
+      "abbrev": "3 John",
+      "testament": "NT",
+      "order": 64,
+      "chapters": 1,
+      "verses": 14
+    },
+    {
+      "id": "jude",
+      "name": "Jude",
+      "abbrev": "Jude",
+      "testament": "NT",
+      "order": 65,
+      "chapters": 1,
+      "verses": 25
+    },
+    {
+      "id": "revelation",
+      "name": "Revelation",
+      "abbrev": "Rev",
+      "testament": "NT",
+      "order": 66,
+      "chapters": 22,
+      "verses": 404
+    }
+  ]
+}

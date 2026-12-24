@@ -1,25 +1,66 @@
-# Connect the quiz API to Supabase
+# Optional Supabase setup for Girma
 
-1. In the Supabase dashboard, open **SQL Editor** and run `supabase/migrations/202611120001_create_quiz_tables.sql`.
-2. Run `supabase/migrations/202611120002_create_competitions.sql` to connect participants to quizzes and enable the admin question bank, CSV import, winner records, and platform settings. It extends the existing competitions table to match the app.
-3. Run `supabase/migrations/202611120003_competition_entry_codes.sql` to add unique participant entry codes.
-4. Run `supabase/migrations/202611120004_user_accounts.sql` to enable participant accounts and link registrations to accounts.
-5. If you previously ran migration `202611120005_unique_event_registrations.sql`, run `supabase/migrations/202611120006_allow_shared_event_emails.sql` to allow multiple participant entries from one signed-in account for a competition.
-6. Run `supabase/migrations/202611130002_username_phone_class_accounts.sql` to switch participant accounts to unique usernames and store phone and class/level details.
-7. Run `supabase/migrations/202611140001_short_answer_law_questions.sql` to convert existing question keys and enable written-answer questions for law quizzes.
-8. Run `supabase/migrations/202611140002_question_capacity_50.sql` to allow up to 50 questions per quiz and submission.
-9. Run `supabase/migrations/202611140003_one_attempt_per_account.sql` to enforce one competition entry per signed-in account and competition.
-10. Copy `.env.example` to `.env` and fill in your project's URL and **secret** API key, admin credentials, and session secrets.
-11. Restart the API with `npm run server`.
+Girma is **local-first** and works completely without a backend: accounts,
+progress, notes, prayers and settings stay in this browser/device, and the
+entire Bible plus sample content is bundled for offline use.
 
-The API uses Supabase when both `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are present. If they are missing, it uses the local JSON store in `backend/data/` so local development can continue. The Supabase secret key must stay in `.env`; never put it in frontend code or a `VITE_` environment variable.
+Connecting Supabase enables:
 
-Run the app in two terminal tabs:
+- Cloud email/password accounts (Supabase Auth, including email confirmation and
+  secure password-reset links)
+- Automatic cross-device sync of a user's progress snapshot
 
-```sh
-npm run dev
+> **Security:** only the Supabase **anon (publishable)** key belongs in the
+> frontend. Never put a `service_role` / secret key in a `VITE_` variable or
+> anywhere in client code. Row Level Security restricts every snapshot row to
+> its owner.
+
+## 1. Create a Supabase project
+
+Create a project at [supabase.com](https://supabase.com), then open the SQL
+Editor and run:
+
+```
+supabase/migrations/202612240001_girma_devotional_app.sql
 ```
 
+This creates `public.user_snapshots` with Row Level Security policies so a user
+can only select/insert/update/delete their own row (`auth.uid() = user_id`).
+Anonymous visitors (guest mode) have no access.
+
+## 2. Configure Auth URLs
+
+In **Authentication → URL Configuration**:
+
+- Set **Site URL** to your deployed Girma URL (e.g. `https://girma.example.com`).
+- Add redirect URLs for your domains. Password reset redirects to
+  `https://your-site/#/auth?recovery=1`.
+- If you want to test without email confirmation, disable "Confirm email" under
+  **Authentication → Sign In / Providers → Email** (optional).
+
+## 3. Add frontend environment variables
+
+Create `.env.local` (or set them in your host's dashboard):
+
 ```sh
-npm run server
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-publishable-key
 ```
+
+Restart the dev server / rebuild after changing them. When both variables are
+present, the app automatically uses Supabase Auth and syncs snapshots to
+`user_snapshots`; when absent, it falls back to local device accounts.
+
+### How sync works
+
+- The whole `UserData` object is stored as a JSON snapshot (`jsonb`) per user.
+- Changes are pushed automatically after a short debounce (2.5 s) and pulled on
+  sign-in / app start.
+- If a push fails (offline, network error), the snapshot is queued in
+  `localStorage` (`grace:sync:queue`) and flushed on the next successful pull or
+  manual **Settings → Account → Sync now**.
+- Newer remote snapshots replace older local state based on `updated_at` /
+  `lastSyncAt`.
+- Deleting a cloud account is done from the Supabase dashboard (or your own
+  admin tooling); the app instructs users accordingly. Local accounts can be
+  deleted in-app with password confirmation.
