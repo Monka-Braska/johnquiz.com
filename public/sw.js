@@ -4,7 +4,7 @@
  * Navigation is network-first (fresh deploys are picked up immediately) with a
  * cached-shell fallback; hashed static assets are cache-first.
  */
-const VERSION = 'girma-shell-v2'
+const VERSION = 'girma-shell-v3'
 const CACHE = `${VERSION}`
 const SHELL_URL = new URL('./', self.location.href).href
 const INDEX_URL = new URL('index.html', SHELL_URL).href
@@ -18,9 +18,21 @@ const PRECACHE = [
   new URL('icons/icon-maskable-512.png', SHELL_URL).href,
 ]
 
+async function addWithRetry(cache, url, attempts = 4) {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      await cache.add(new Request(url, { cache: 'reload' }))
+      return true
+    } catch {
+      if (attempt < attempts - 1) await new Promise((resolve) => setTimeout(resolve, 300 * (attempt + 1)))
+    }
+  }
+  return false
+}
+
 async function precache() {
   const cache = await caches.open(CACHE)
-  await Promise.allSettled(PRECACHE.map((url) => cache.add(new Request(url, { cache: 'reload' }))))
+  await Promise.allSettled(PRECACHE.map((url) => addWithRetry(cache, url)))
   // Also cache the hashed JS/CSS entry bundles referenced by index.html so a
   // single visit is enough to launch the app offline.
   try {
@@ -31,7 +43,7 @@ async function precache() {
       await cache.put(SHELL_URL, new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }))
       const assets = new Set(html.match(/assets\/[A-Za-z0-9._-]+\.(?:js|css|woff2?)/g) || [])
       await Promise.allSettled(
-        [...assets].map((asset) => cache.add(new Request(new URL(asset, SHELL_URL).href, { cache: 'reload' }))),
+        [...assets].map((asset) => addWithRetry(cache, new URL(asset, SHELL_URL).href)),
       )
     }
   } catch {
@@ -45,13 +57,16 @@ async function precache() {
     if (res.ok) {
       const files = await res.json()
       if (Array.isArray(files)) {
-        for (let i = 0; i < files.length; i += 32) {
-          await Promise.allSettled(
-            files
-              .slice(i, i + 32)
-              .map((file) => cache.add(new Request(new URL(file, SHELL_URL).href, { cache: 'reload' }))),
+        const queue = files.map((file) => new URL(file, SHELL_URL).href)
+        const failed = []
+        for (let i = 0; i < queue.length; i += 12) {
+          const results = await Promise.all(
+            queue.slice(i, i + 12).map(async (url) => ((await addWithRetry(cache, url)) ? null : url)),
           )
+          failed.push(...results.filter(Boolean))
         }
+        // One slower sequential pass for transient host errors (for example rate limits).
+        for (const url of failed) await addWithRetry(cache, url)
       }
     }
   } catch {
