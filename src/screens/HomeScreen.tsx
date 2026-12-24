@@ -11,6 +11,7 @@ import { dailyQuizSeed, pickDailyQuiz } from '@/lib/quiz'
 import { usePassage } from '@/lib/usePassage'
 import { formatReferenceLabel, getBibleVersion, parseReference } from '@/lib/bible'
 import { useSpotify } from '@/store/SpotifyStore'
+import { useLocalMusic } from '@/store/LocalMusicStore'
 import { shareContent } from '@/lib/share'
 import { SacredArt } from '@/components/art/SacredArt'
 import { Icon, type IconName } from '@/components/ui/Icon'
@@ -35,6 +36,7 @@ function initials(name: string): string {
 export function HomeScreen() {
   const app = useApp()
   const spotify = useSpotify()
+  const localMusic = useLocalMusic()
   const { profile, todayKey, data } = app
   const version = getBibleVersion(data.settings.translation)
   const now = useMemo(() => new Date(), [todayKey])
@@ -371,24 +373,24 @@ export function HomeScreen() {
           </div>
           <button
             type="button"
-            onClick={() => navigate('/spotify')}
+            onClick={() => navigate('/music')}
             className="tap mt-3 flex w-full items-center gap-3 rounded-[22px] border border-line bg-surface px-4 py-3.5 text-left shadow-card transition-colors hover:bg-surface2"
           >
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sage-soft text-forest dark:text-ink">
-              <Icon name="music" className="h-5 w-5" />
+              <Icon name={localMusic.isPlaying ? 'headphone' : 'music'} className="h-5 w-5" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[14px] font-semibold text-ink">Spotify music</span>
+              <span className="block text-[14px] font-semibold text-ink">Music</span>
               <span className="block truncate text-[12px] text-muted">
-                {!spotify.configured
-                  ? 'Set up Spotify to play music while you read'
+                {localMusic.currentTrack && (localMusic.isPlaying || !(spotify.status === 'connected' && spotify.product === 'premium' && !spotify.isPaused))
+                  ? `${localMusic.currentTrack.title} · On device`
                   : spotify.status === 'connected' && spotify.product === 'premium'
                     ? spotify.track
                       ? `${spotify.track.name} · ${spotify.track.artists}`
-                      : 'Connected · open the player'
-                    : spotify.status === 'connected'
-                      ? 'Music playback needs Spotify Premium'
-                      : 'Connect Spotify to play music during devotions'}
+                      : 'Spotify connected · open player'
+                    : localMusic.tracks.length > 0
+                      ? `${localMusic.tracks.length} local ${localMusic.tracks.length === 1 ? 'song' : 'songs'} · or Spotify`
+                      : 'Play local songs from your device or Spotify'}
               </span>
             </span>
             <Icon name="chevron-right" className="h-4 w-4 shrink-0 text-faint" />

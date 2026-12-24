@@ -4,7 +4,7 @@
  * Navigation is network-first (fresh deploys are picked up immediately) with a
  * cached-shell fallback; hashed static assets are cache-first.
  */
-const VERSION = 'girma-shell-v3'
+const VERSION = 'girma-shell-v4'
 const CACHE = `${VERSION}`
 const SHELL_URL = new URL('./', self.location.href).href
 const INDEX_URL = new URL('index.html', SHELL_URL).href
@@ -16,6 +16,16 @@ const PRECACHE = [
   new URL('icons/icon-192.png', SHELL_URL).href,
   new URL('icons/icon-512.png', SHELL_URL).href,
   new URL('icons/icon-maskable-512.png', SHELL_URL).href,
+  new URL('art/sunrise.webp', SHELL_URL).href,
+  new URL('art/still-waters.webp', SHELL_URL).href,
+  new URL('art/olive-branch.webp', SHELL_URL).href,
+  new URL('art/lamp.webp', SHELL_URL).href,
+  new URL('art/mountain-path.webp', SHELL_URL).href,
+  new URL('art/dove.webp', SHELL_URL).href,
+  new URL('art/open-book.webp', SHELL_URL).href,
+  new URL('art/mustard-seed.webp', SHELL_URL).href,
+  new URL('art/shepherd.webp', SHELL_URL).href,
+  new URL('art/vine.webp', SHELL_URL).href,
 ]
 
 async function addWithRetry(cache, url, attempts = 4) {

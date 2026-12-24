@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { AppProvider, useApp } from '@/store/AppStore'
 import { SpotifyProvider, useSpotify } from '@/store/SpotifyStore'
+import { LocalMusicProvider, useLocalMusic } from '@/store/LocalMusicStore'
 import { SpotifyPlayerBar } from '@/components/spotify/SpotifyPlayerBar'
 import { navigate, useRoute } from '@/lib/router'
 import { BottomNav } from '@/components/layout/BottomNav'
@@ -50,9 +51,11 @@ const BOTTOM_NAV_PATHS = new Set([
 export default function App() {
   return (
     <AppProvider>
-      <SpotifyProvider>
-        <AppShell />
-      </SpotifyProvider>
+      <LocalMusicProvider>
+        <SpotifyProvider>
+          <AppShell />
+        </SpotifyProvider>
+      </LocalMusicProvider>
     </AppProvider>
   )
 }
@@ -60,10 +63,21 @@ export default function App() {
 function AppShell() {
   const app = useApp()
   const spotify = useSpotify()
+  const localMusic = useLocalMusic()
   const route = useRoute()
   const path = route.path
   const { profile, ready, data } = app
   const theme = data.settings.theme
+
+  /* Reserve space above the floating mini-player bar whenever either player is active. */
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    const active =
+      Boolean(profile) &&
+      ((spotify.status === 'connected' && spotify.product === 'premium') || Boolean(localMusic.currentTrack))
+    document.body.classList.toggle('spotify-connected', active)
+    return () => document.body.classList.remove('spotify-connected')
+  }, [profile, spotify.status, spotify.product, localMusic.currentTrack])
 
   /* Theme: light / dark / follow device */
   useEffect(() => {
@@ -186,6 +200,7 @@ function renderRoute(path: string, segments: string[]): ReactNode {
     case 'history':
       return <HistoryScreen />
     case 'spotify':
+    case 'music':
       return <SpotifyScreen />
     default:
       return <NotFoundScreen path={path} />

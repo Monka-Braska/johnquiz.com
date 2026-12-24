@@ -2,12 +2,15 @@ import { isNativeApp } from '@/lib/platform'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useApp } from '@/store/AppStore'
 import { useSpotify, type SpotifyPlaylist, type SpotifyTrack } from '@/store/SpotifyStore'
-import { navigate } from '@/lib/router'
+import { useLocalMusic } from '@/store/LocalMusicStore'
+import { navigate, useRoute } from '@/lib/router'
 import { cx } from '@/lib/utils'
 import { SPOTIFY_PREMIUM_MESSAGE, SPOTIFY_SCOPES } from '@/services/spotifyAuth'
+import { LocalMusicPanel } from '@/components/music/LocalMusicPanel'
 import { Icon } from '@/components/ui/Icon'
 import { Badge, Button, Card, EmptyState, PageHeader, SegmentedTabs, Spinner, inputClass } from '@/components/ui/primitives'
 
+type MusicSource = 'local' | 'spotify'
 type SearchTab = 'tracks' | 'playlists' | 'mine'
 
 const LIMITS_NOTE =
@@ -23,6 +26,28 @@ function formatTime(ms: number): string {
 export function SpotifyScreen() {
   const app = useApp()
   const spotify = useSpotify()
+  const local = useLocalMusic()
+  const route = useRoute()
+  const queryTab = route.query.get('tab')
+  const [source, setSource] = useState<MusicSource>(() => {
+    if (queryTab === 'spotify') return 'spotify'
+    if (queryTab === 'local') return 'local'
+    if (local.isPlaying) return 'local'
+    if (spotify.status === 'connected' && spotify.product === 'premium') return 'spotify'
+    return 'local'
+  })
+
+  useEffect(() => {
+    if (queryTab === 'local' || queryTab === 'spotify') {
+      setSource(queryTab)
+    }
+  }, [queryTab])
+
+  const changeSource = (next: MusicSource) => {
+    setSource(next)
+    route.setQuery({ tab: next })
+  }
+
   const [query, setQuery] = useState('')
   const [tab, setTab] = useState<SearchTab>('tracks')
   const [results, setResults] = useState<{ tracks: SpotifyTrack[]; playlists: SpotifyPlaylist[] } | null>(null)
@@ -79,20 +104,31 @@ export function SpotifyScreen() {
   return (
     <div className="min-h-dvh bg-bg pb-spotify-safe">
       <PageHeader
-        title="Spotify music"
-        subtitle="Play music while you do devotions"
+        title="Music"
+        subtitle="Play local songs or Spotify while you do devotions"
         onBack={() => navigate(-1)}
       />
 
       <main className="mx-auto w-full max-w-[520px] space-y-4 px-5 pt-3">
-        {spotify.status === 'loading' && (
+        <SegmentedTabs<MusicSource>
+          value={source}
+          onChange={changeSource}
+          options={[
+            { value: 'local', label: 'Local music', icon: 'headphone' },
+            { value: 'spotify', label: 'Spotify', icon: 'music' },
+          ]}
+        />
+
+        {source === 'local' && <LocalMusicPanel />}
+
+        {source === 'spotify' && spotify.status === 'loading' && (
           <Card className="flex flex-col items-center gap-3 p-8 text-center">
             <Spinner className="h-6 w-6 animate-spin text-forest dark:text-sage" />
             <p className="text-sm text-muted">Restoring your Spotify session…</p>
           </Card>
         )}
 
-        {spotify.status !== 'loading' && !spotify.configured && (
+        {source === 'spotify' && spotify.status !== 'loading' && !spotify.configured && (
           <>
             <Card className="p-5">
               <div className="flex items-start gap-3.5">
@@ -135,7 +171,7 @@ export function SpotifyScreen() {
           </>
         )}
 
-        {spotify.status === 'disconnected' && spotify.configured && (
+        {source === 'spotify' && spotify.status === 'disconnected' && spotify.configured && (
           <>
             <Card className="p-5">
               <div className="flex items-start gap-3.5">
@@ -175,7 +211,7 @@ export function SpotifyScreen() {
           </>
         )}
 
-        {spotify.status === 'connected' && spotify.profile && (
+        {source === 'spotify' && spotify.status === 'connected' && spotify.profile && (
           <>
             {/* Account */}
             <Card className="p-4">

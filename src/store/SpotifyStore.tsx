@@ -858,14 +858,6 @@ export function SpotifyProvider({ children }: { children: ReactNode }) {
     return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [])
 
-  /* Reserve space above the player bar on nav and standalone screens. */
-  useEffect(() => {
-    if (typeof document === 'undefined') return
-    const active = state.status === 'connected' && state.product === 'premium'
-    document.body.classList.toggle('spotify-connected', active)
-    return () => document.body.classList.remove('spotify-connected')
-  }, [state.status, state.product])
-
   const value: SpotifyContextValue = {
     ...state,
     configured,

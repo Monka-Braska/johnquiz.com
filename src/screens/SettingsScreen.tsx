@@ -6,9 +6,11 @@ import { formatMediumDate } from '@/lib/dates'
 import { FONT_SCALE_LABEL, FONT_SCALE_ORDER, FONT_SCALE_PX } from '@/lib/reading'
 import { BIBLE_VERSIONS, getBibleVersion } from '@/lib/bible'
 import { useSpotify } from '@/store/SpotifyStore'
+import { useLocalMusic } from '@/store/LocalMusicStore'
 import { VersionPickerSheet } from '@/components/bible/VersionPickerSheet'
 import { isSupabaseConfigured } from '@/services/supabase'
-import { APP_NAME, APP_TAGLINE, APP_VERSION } from '@/lib/share'
+import { ANDROID_APK_URL, APP_NAME, APP_TAGLINE, APP_VERSION } from '@/lib/share'
+import { isNativeApp } from '@/lib/platform'
 import type { FontScale, ThemePreference } from '@/types'
 import { Icon, type IconName } from '@/components/ui/Icon'
 import {
@@ -41,6 +43,7 @@ const SCRIPTURE_FONT_OPTIONS: TabOption<'serif' | 'sans'>[] = [
 export function SettingsScreen() {
   const app = useApp()
   const spotify = useSpotify()
+  const localMusic = useLocalMusic()
   const { data, profile, isGuest, content, syncing, lastSyncedAt } = app
   const settings = data.settings
   const activeVersion = getBibleVersion(settings.translation)
@@ -335,6 +338,20 @@ export function SettingsScreen() {
           <h2 className="mb-2.5 px-1 text-[11px] font-bold uppercase tracking-[0.18em] text-faint">Music</h2>
           <Card className="divide-y divide-line p-0">
             <SettingRow
+              icon="headphone"
+              title="Local music"
+              description={
+                localMusic.tracks.length > 0
+                  ? `${localMusic.tracks.length} ${localMusic.tracks.length === 1 ? 'song' : 'songs'} saved on this device for offline listening.`
+                  : 'Add audio files from your phone to play offline inside Girma.'
+              }
+              action={
+                <Button size="sm" variant="secondary" onClick={() => navigate('/music?tab=local')}>
+                  {localMusic.tracks.length > 0 ? 'Open' : 'Add'}
+                </Button>
+              }
+            />
+            <SettingRow
               icon="music"
               title="Spotify music"
               description={
@@ -347,7 +364,7 @@ export function SettingsScreen() {
                     : 'Connect Spotify to play music during devotions. In-app playback needs Spotify Premium.'
               }
               action={
-                <Button size="sm" variant="secondary" onClick={() => navigate('/spotify')}>
+                <Button size="sm" variant="secondary" onClick={() => navigate('/music?tab=spotify')}>
                   {spotify.status === 'connected' ? 'Open' : spotify.configured ? 'Connect' : 'Set up'}
                 </Button>
               }
@@ -555,6 +572,23 @@ export function SettingsScreen() {
               <AboutLine icon="lock">Private by design: no ads, no tracking, and no third-party analytics.</AboutLine>
               <AboutLine icon="shield">Passwords for local accounts are hashed with PBKDF2 and never stored in plain text.</AboutLine>
             </ul>
+            {!isNativeApp() && (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13.5px] font-semibold text-ink">Android app (APK)</p>
+                  <p className="text-[12px] leading-relaxed text-muted">Install Girma directly on Android with offline Bible and local music.</p>
+                </div>
+                <a
+                  href={ANDROID_APK_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="tap inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-forest px-3.5 text-[13px] font-semibold tracking-[-0.01em] text-forest-ink shadow-[0_10px_24px_-12px_rgba(31,61,50,0.7)] transition-all duration-200 hover:bg-forest2 active:scale-[0.98]"
+                >
+                  <Icon name="download" className="h-4 w-4" />
+                  Download APK
+                </a>
+              </div>
+            )}
           </Card>
         </section>
 

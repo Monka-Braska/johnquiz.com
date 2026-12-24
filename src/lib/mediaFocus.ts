@@ -7,6 +7,9 @@ export const SPOTIFY_PLAYING_EVENT = 'girma:spotify-playing'
 export const DEVOTION_MEDIA_EVENT = 'girma:devotion-media-playing'
 
 function isSpotifyMedia(element: Element): boolean {
+  if (element.hasAttribute('data-local-player') || element.closest('[data-local-player]')) {
+    return false
+  }
   if (element.closest('[data-spotify-player]')) return true
   if (element.closest('#spotify-player')) return true
   const media = element as HTMLMediaElement
