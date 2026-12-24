@@ -440,8 +440,27 @@ export function SpotifyProvider({ children }: { children: ReactNode }) {
         }))
         if (product === 'premium') void initPlayer()
       } catch (err) {
-        if (err instanceof SpotifyAuthError) resetForAuthExpiry(err.message)
-        else handleApiError(err)
+        if (err instanceof SpotifyAuthError) {
+          resetForAuthExpiry(err.message)
+          return
+        }
+        const message = err instanceof Error ? err.message : 'Spotify request failed.'
+        if (err instanceof SpotifyApiError && err.status === 403) {
+          // e.g. "Active premium subscription required for the owner of the app"
+          setState((s) => ({
+            ...s,
+            status: 'disconnected',
+            profile: null,
+            product: null,
+            playerReady: false,
+            needsReconnect: false,
+            authError: message,
+            error: null,
+          }))
+          return
+        }
+        handleApiError(err)
+        setState((s) => (s.status === 'loading' ? { ...s, status: 'disconnected', authError: message } : s))
       }
     },
     [handleApiError, initPlayer, resetForAuthExpiry],
