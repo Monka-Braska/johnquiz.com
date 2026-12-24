@@ -1,3 +1,4 @@
+import { isNativeApp } from '@/lib/platform'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useApp } from '@/store/AppStore'
 import { useSpotify, type SpotifyPlaylist, type SpotifyTrack } from '@/store/SpotifyStore'
@@ -224,7 +225,7 @@ export function SpotifyScreen() {
                     <div>
                       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-faint">Now playing</p>
                       <p className="mt-0.5 text-[12px] text-muted">
-                        Active device: <span className="font-semibold text-ink2">{spotify.activeDevice?.name ?? 'Girma web player'}</span>
+                        Active device: <span className="font-semibold text-ink2">{spotify.activeDevice?.name ?? (isNativeApp() ? 'Your Spotify device' : 'Girma web player')}</span>
                       </p>
                     </div>
                     <Button

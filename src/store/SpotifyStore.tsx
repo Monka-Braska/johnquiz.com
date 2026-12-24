@@ -14,6 +14,7 @@ import {
   beginSpotifyAuth,
   clearSpotifyTokens,
   completeSpotifyAuthCallback,
+  completeSpotifyAuthFromUrl,
   disconnectSpotifyAuth,
   getValidSpotifyToken,
   isSpotifyConfigured,
@@ -22,6 +23,7 @@ import {
   spotifyRedirectUri,
 } from '@/services/spotifyAuth'
 import { onDevotionMediaPlay, pauseDevotionMedia } from '@/lib/mediaFocus'
+import { isNativeApp } from '@/lib/platform'
 
 export interface SpotifyProfile {
   id: string
@@ -300,6 +302,12 @@ export function SpotifyProvider({ children }: { children: ReactNode }) {
   const initPlayer = useCallback(async () => {
     if (!configured || playerRef.current) return
     if (stateRef.current.product !== 'premium') return
+    if (isNativeApp()) {
+      // Native WebViews cannot load the browser playback SDK reliably. Control the
+      // user's active Spotify device through the Web API instead.
+      setState((s) => ({ ...s, playerReady: true, sdkError: null }))
+      return
+    }
     setState((s) => ({ ...s, sdkError: null }))
     try {
       await loadSpotifySdk()
@@ -678,6 +686,55 @@ export function SpotifyProvider({ children }: { children: ReactNode }) {
     })()
   }, [configured, loadProfile])
 
+  /* Finish Spotify sign-in when Android/iOS returns through the girma:// callback link. */
+  useEffect(() => {
+    if (!configured || !isNativeApp()) return
+    let disposed = false
+    let removeListener: (() => void) | null = null
+
+    const handleCallbackUrl = async (rawUrl: string) => {
+      if (!/^girma:\/\/callback/i.test(rawUrl)) return
+      try {
+        const { Browser } = await import('@capacitor/browser')
+        await Browser.close()
+      } catch {
+        /* browser already closed */
+      }
+      const callback = await completeSpotifyAuthFromUrl(rawUrl)
+      if (callback.status === 'connected') {
+        await loadProfile(true)
+        return
+      }
+      const message =
+        callback.status === 'error'
+          ? callback.error
+          : callback.status === 'denied'
+            ? 'Spotify sign-in was cancelled.'
+            : null
+      if (message) setState((s) => ({ ...s, authError: message }))
+    }
+
+    void (async () => {
+      try {
+        const { App } = await import('@capacitor/app')
+        const launch = await App.getLaunchUrl()
+        if (!disposed && launch?.url) void handleCallbackUrl(launch.url)
+        const listener = await App.addListener('appUrlOpen', (event) => {
+          void handleCallbackUrl(event.url)
+        })
+        if (disposed) void listener.remove()
+        else removeListener = () => void listener.remove()
+      } catch {
+        /* native app plugin unavailable */
+      }
+    })()
+
+    return () => {
+      disposed = true
+      removeListener?.()
+    }
+  }, [configured, loadProfile])
+
   /* Pause Spotify when any devotional audio or video starts playing. */
   useEffect(() => {
     return onDevotionMediaPlay(() => {
@@ -753,7 +810,7 @@ export function SpotifyProvider({ children }: { children: ReactNode }) {
 
   /* Note when the phone/browser does not allow background playback. */
   useEffect(() => {
-    if (typeof document === 'undefined') return
+    if (typeof document === 'undefined' || isNativeApp()) return
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') {
         wasPlayingBeforeHide.current = !stateRef.current.isPaused && Boolean(stateRef.current.track)

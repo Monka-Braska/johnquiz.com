@@ -1,3 +1,5 @@
+import { isNativeApp } from '@/lib/platform'
+
 /* Spotify Authorization Code with PKCE.
  * No Client Secret is used in the app. Tokens are kept in the native secure
  * storage bridge when one is present (Capacitor SecureStorage), with a
@@ -95,19 +97,45 @@ interface SecureStorageBridge {
   remove?: (options: { key: string }) => Promise<void>
 }
 
-function secureBridge(): SecureStorageBridge | null {
+async function secureBridge(): Promise<SecureStorageBridge | null> {
   if (typeof window === 'undefined') return null
   const capacitor = (window as unknown as { Capacitor?: { Plugins?: Record<string, unknown> } }).Capacitor
   const plugin = capacitor?.Plugins?.SecureStorage as SecureStorageBridge | undefined
   if (plugin && typeof plugin.get === 'function' && typeof plugin.set === 'function' && typeof plugin.remove === 'function') {
     return plugin
   }
+  // Native builds use the Android Keystore / iOS Keychain backed plugin.
+  if (isNativeApp()) {
+    try {
+      const { SecureStoragePlugin } = await import('capacitor-secure-storage-plugin')
+      if (SecureStoragePlugin) {
+        return {
+          get: async (options) => {
+            try {
+              const result = await SecureStoragePlugin.get(options)
+              return { value: result?.value ?? null }
+            } catch {
+              return { value: null }
+            }
+          },
+          set: async (options) => {
+            await SecureStoragePlugin.set(options)
+          },
+          remove: async (options) => {
+            await SecureStoragePlugin.remove(options)
+          },
+        }
+      }
+    } catch {
+      /* fall back to browser storage when the native plugin is unavailable */
+    }
+  }
   return null
 }
 
 async function storageGet(key: string): Promise<string | null> {
   try {
-    const bridge = secureBridge()
+    const bridge = await secureBridge()
     if (bridge?.get) {
       const result = await bridge.get({ key })
       return result?.value ?? null
@@ -121,7 +149,7 @@ async function storageGet(key: string): Promise<string | null> {
 
 async function storageSet(key: string, value: string): Promise<void> {
   try {
-    const bridge = secureBridge()
+    const bridge = await secureBridge()
     if (bridge?.set) {
       await bridge.set({ key, value })
       return
@@ -135,7 +163,7 @@ async function storageSet(key: string, value: string): Promise<void> {
 
 async function storageRemove(key: string): Promise<void> {
   try {
-    const bridge = secureBridge()
+    const bridge = await secureBridge()
     if (bridge?.remove) {
       await bridge.remove({ key })
       return
@@ -262,7 +290,18 @@ export async function beginSpotifyAuth(): Promise<void> {
     code_challenge_method: 'S256',
     code_challenge: challenge,
   })
-  window.location.assign(`https://accounts.spotify.com/authorize?${params.toString()}`)
+  const authUrl = `https://accounts.spotify.com/authorize?${params.toString()}`
+  if (isNativeApp()) {
+    try {
+      // Open the system browser (Custom Tabs); embedded WebViews are blocked by Spotify/Google sign-in.
+      const { Browser } = await import('@capacitor/browser')
+      await Browser.open({ url: authUrl })
+      return
+    } catch {
+      /* fall back to in-WebView navigation */
+    }
+  }
+  window.location.assign(authUrl)
 }
 
 async function requestToken(body: Record<string, string>): Promise<SpotifyTokens> {
@@ -305,19 +344,11 @@ export type SpotifyCallbackResult =
   | { status: 'denied' }
   | { status: 'error'; error: string }
 
-export async function completeSpotifyAuthCallback(): Promise<SpotifyCallbackResult> {
-  if (typeof window === 'undefined') return { status: 'none' }
-  const url = new URL(window.location.href)
+async function processSpotifyCallback(url: URL): Promise<SpotifyCallbackResult> {
   const code = url.searchParams.get('code')
   const error = url.searchParams.get('error')
   const state = url.searchParams.get('state')
   if (!code && !error) return { status: 'none' }
-
-  // Clean the callback parameters from the address bar before any request.
-  url.searchParams.delete('code')
-  url.searchParams.delete('state')
-  url.searchParams.delete('error')
-  window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
 
   if (error) {
     return error === 'access_denied'
@@ -346,6 +377,32 @@ export async function completeSpotifyAuthCallback(): Promise<SpotifyCallbackResu
     return { status: 'connected', tokens }
   } catch (err) {
     return { status: 'error', error: err instanceof Error ? err.message : 'Spotify sign-in failed.' }
+  }
+}
+
+export async function completeSpotifyAuthCallback(): Promise<SpotifyCallbackResult> {
+  if (typeof window === 'undefined') return { status: 'none' }
+  // Native builds receive the callback through the girma:// deep link listener.
+  if (isNativeApp()) return { status: 'none' }
+  const url = new URL(window.location.href)
+  const code = url.searchParams.get('code')
+  const error = url.searchParams.get('error')
+  if (!code && !error) return { status: 'none' }
+
+  // Clean the callback parameters from the address bar before any request.
+  const cleaned = new URL(url.toString())
+  cleaned.searchParams.delete('code')
+  cleaned.searchParams.delete('state')
+  cleaned.searchParams.delete('error')
+  window.history.replaceState(null, '', `${cleaned.pathname}${cleaned.search}${cleaned.hash}`)
+  return processSpotifyCallback(url)
+}
+
+export async function completeSpotifyAuthFromUrl(rawUrl: string): Promise<SpotifyCallbackResult> {
+  try {
+    return await processSpotifyCallback(new URL(rawUrl))
+  } catch {
+    return { status: 'error', error: 'Spotify sign-in could not be verified. Please try again.' }
   }
 }
 

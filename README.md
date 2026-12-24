@@ -104,6 +104,34 @@ or NASB without written publisher permission.
   per-book chunk on first load. Total bundled data is about 31.8 MB of JSON,
   about 10 MB compressed in the production build. One book is loaded at a time.
 
+## Android APK
+
+The app can also be packaged as an Android app with Capacitor. The native project
+lives in `android/`, and the web build is bundled inside the APK so Bible reading
+works offline there too.
+
+Requirements: JDK 21 and the Android SDK (`ANDROID_HOME`, or `~/Android/Sdk`).
+On this machine the SDK command-line tools were installed in `~/Android/Sdk`.
+
+```sh
+npm run android:apk
+```
+
+This builds the web app, runs `cap sync android`, builds the debug APK with
+Gradle and copies it to `releases/girma-debug.apk`.
+
+- App ID: `com.girma.app`
+- Spotify redirect URI for the APK: `girma://callback` — add this to the Spotify
+  Developer Dashboard too, next to the HTTPS web redirect.
+- Spotify sign-in opens in the phone's system browser and returns through the
+  `girma://callback` deep link. Tokens use the Android Keystore-backed secure
+  storage plugin.
+- On Android, Girma controls the user's active Spotify device through the Web
+  API (the browser Web Playback SDK is not used inside the WebView). Open the
+  Spotify app on a device and start or select Girma there.
+- `releases/girma-debug.apk` is debug-signed for testing. Create a release
+  keystore before publishing to Google Play.
+
 ## Spotify music
 
 Setup (one time):
@@ -115,6 +143,8 @@ Setup (one time):
      for every non-loopback redirect URI and rejects insecure `http://` URLs.
    - Local dev: `http://127.0.0.1:8443/` — use the loopback IP; Spotify rejects
      the `localhost` hostname with "redirect URI is not secure".
+   - Android APK: `girma://callback` (custom scheme accepted by Spotify for
+     mobile apps).
    - The URL must match exactly, including the trailing slash.
 3. Put the Client ID in `.env.local`, or in the Vercel project's Environment
    Variables for the deployed app (never commit it and never put the Client

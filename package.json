@@ -10,14 +10,21 @@
     "format": "oxfmt",
     "bible:versions": "node scripts/build-bible-versions.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "android:apk": "node scripts/build-android.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/browser": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
     "@supabase/supabase-js": "^2.119.0",
+    "capacitor-secure-storage-plugin": "^0.15.0",
     "react": "19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
     "@tailwindcss/vite": "^4.0.0",
     "@types/node": "^22.20.5",
     "@types/react": "^19.3.0",

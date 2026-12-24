@@ -31,6 +31,7 @@ import { NotificationsScreen } from '@/screens/NotificationsScreen'
 import { HistoryScreen } from '@/screens/HistoryScreen'
 import { BibleVersionsScreen } from '@/screens/BibleVersionsScreen'
 import { SpotifyScreen } from '@/screens/SpotifyScreen'
+import { isNativeApp } from '@/lib/platform'
 
 const BOTTOM_NAV_PATHS = new Set([
   '/home',
@@ -101,7 +102,7 @@ function AppShell() {
   /* Service worker for offline shell (production builds only, so dev HMR
      never serves stale modules). */
   useEffect(() => {
-    if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
+    if (!import.meta.env.PROD || !('serviceWorker' in navigator) || isNativeApp()) return
     const register = () => {
       const base = import.meta.env.BASE_URL || '/'
       navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).catch(() => {
